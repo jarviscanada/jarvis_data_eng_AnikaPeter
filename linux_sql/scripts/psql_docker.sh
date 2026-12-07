@@ -8,7 +8,7 @@ db_password=$3
 # User switch case to handle create|stop|start options
 case $cmd in
   create)
-      # Check # of CLI arguments
+    # Check # of CLI arguments
     if [ $# -lt 3 ]; then
       echo 'Create requires username and password'
       exit 1
@@ -28,13 +28,9 @@ case $cmd in
 
   # get latest postgres image
   docker pull postgres
-
   docker run --name jrvs-psql -e POSTGRES_PASSWORD=$PGPASSWORD -d -v pgdata:/var/lib/postgresql/data -p 5432:5432 postgres:9.6-alpine
-
   docker volume create pgdata #WHEN SHOULD DOCKER RUN?
-
   echo 'Container created!'
-
   exit $?
   ;;
 
@@ -62,23 +58,20 @@ case $cmd in
     if [ $input2 == 'y' ]; then
       docker container inspect jrvs-psql
     fi
-
     if [ $input2 == 'n' ]; then
       continue
     fi
 
     if [ $cmd == 'stop' ]; then
-
       echo "Remove container? (y/n)"
       read input
-        if [ $input == 'y' ]; then
+		if [ $input == 'y' ]; then
           docker container rm jrvs-psql
           echo 'Container removed'
         fi
         if [ $input == 'n' ]; then
           exit 0
         fi
-
     fi
     ;;
 
