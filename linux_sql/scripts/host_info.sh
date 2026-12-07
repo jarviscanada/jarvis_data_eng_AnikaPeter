@@ -13,7 +13,7 @@ fi
 hostname=$(hostname -f)
 cpu_number=$(lscpu | egrep "^CPU\(s\):" | awk '{print $2}' | xargs)
 cpu_architecture=$(lscpu | grep -i "^Architecture" | awk '{print $2}')
-cpu_model=$(lscpu | grep -i "Model name" | awk '{print $2}')
+cpu_model=$(lscpu | grep -i "Model name" | awk -F: '{pos=index($0, ":"); print substr($0, pos+1)}' | xargs)
 cpu_mhz=$(cat /proc/cpuinfo | grep 'cpu MHz'| tail -1 | awk '{print $4}')
 l2_cache=$(lscpu | grep -i "L2" | awk '{print $3}')
 timestamp=$(date +'%F %T')
