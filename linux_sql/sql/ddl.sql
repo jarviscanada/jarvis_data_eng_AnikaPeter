@@ -1,6 +1,3 @@
--- connect to the new database;
-postgres=# \c host_agent;
-
 -- Create a host_info table
 CREATE TABLE IF NOT EXISTS PUBLIC.host_info
 (
