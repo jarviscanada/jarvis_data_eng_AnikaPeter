@@ -22,7 +22,7 @@ File `host_usage.sh` inserts hardware usage data into the database. (Can run man
 This command inputs this data: `bash scripts/host_usage.sh [psql_host] [psql_port] [db_name] [db_username] [db_password]`
 
 > [psql_host] denotes database server host e.g., `localhost`  
-> [psql_port] denotes the port, e.g. `5432`
+> [psql_port] denotes the port, e.g. `5432`  
 > [db_name] denotes database name to connect to e.g., `host_agent`  
 > [db_username] denotes database username e.g., `postgres`  
 > [db_password] denotes database password e.g., `mypassword`
@@ -41,10 +41,18 @@ This diagram shows a setup of the project. It shows the servers that are being m
 # Scripts
 ### psql_docker.sh
 Creates, starts or stops the Docker container that runs the PostgreSQL database.
+```bash
+./scripts/psql_docker.sh create [db_username] [db_password]
+./scripts/psql_docker.sh start
+./scripts/psql_docker.sh stop
+```
 ### host_info.sh
-Collects the server's hardware specifications (CPU number, architecture, model, speed, L2 cache, total memory) to go into the host_info table. A unique id is generated with each server input. 
+Collects the server's hardware specifications (CPU number, architecture, model, speed, L2 cache, total memory) to go into the host_info table. A unique id is generated with each server input.  
+`bash scripts/host_info.sh [psql_host] [psql_port] [db_name] [db_username] [db_password]`
 ### host_usage.sh
-Collects the server's current resource usage (free memory, CPU idle and kernel time, disk I/O, available disk space) to go into host usage table. Designed to run every minute through `crontab`.
+Collects the server's current resource usage (free memory, CPU idle and kernel time, disk I/O, available disk space) to go into host_usage table. Designed to run every minute through `crontab`.  
+`bash scripts/host_usage.sh [psql_host] [psql_port] [db_name] [db_username] [db_password]`
+
 ### crontab
 Schedules `host_usage.sh` to run automatically every minute. All outputs are written to `/tmp/host_usage.log`.
 ```bash
@@ -59,7 +67,7 @@ crontab -e
 ### `host_info`
 | Column | Data Type | Description |
 |---|---|---|
-| `id` | `SERIAL` | The id was generated automatically. This data does not need to be parsed. Each server has a different id.|
+| `id` | `SERIAL` | The id is generated automatically. This data does not need to be parsed. Each server has a different id.|
 | `hostname` | `VARCHAR` | Command: `hostname=$(hostname -f)`, Where -f means long host name. Example: jrvs-remote-desktop.northamerica-northeast2-b.c.jarvis-training-513816.internal |
 | `cpu_number` | `INT2` | Number of CPUs server has. Parsed using `cpu_number=$(lscpu \| egrep "^CPU\(s\):" \| awk '{print $2}' \| xargs)`| 
 | `cpu_architecture` | `VARCHAR` | Design family of CPU. Example: x86_64. Parsed using `cpu_architecture=$(lscpu \| grep -i "^Architecture" \| awk '{print $2}')`|
