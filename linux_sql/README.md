@@ -8,11 +8,12 @@ In order to run this project you will need to be in the terminal operating from 
 ### 1. Start a PSQL Instance Using `psql_docker.sh`  
 Use the command: `./scripts/psql_docker.sh create [db_username] [db_password]`  
 >Where the placeholder `[db_username]` is the database username, e.g., `rocky`, and `[db_password]` is the database password e.g., `password`.
+
 To start/restart or stop the container:   
 Use the command `./scripts/psql_docker.sh start` or `./scripts/psql_docker.sh stop`.
 
 ### 2. Create and View Table 
-In order to see structure of database, run the command: `psql -h [psql_host] -U [psql_username] -d [db_name] -f sql/ddl.sql`. Table structure was created in the file `ddl.sql`.
+In order to see structure of database, run the command: `psql -h [psql_host] -U [db_username] -d [db_name] -f sql/ddl.sql`. Table structure was created in the file `ddl.sql`.
 
 File `host_info.sh` inserts hardware specifications data into database. (Run once)
 This command inputs this data: `bash scripts/host_info.sh [psql_host] [psql_port] [db_name] [db_username] [db_password]`  
@@ -21,8 +22,7 @@ File `host_usage.sh` inserts hardware usage data into the database. (Can run man
 This command inputs this data: `bash scripts/host_usage.sh [psql_host] [psql_port] [db_name] [db_username] [db_password]`
 
 > [psql_host] denotes database server host e.g., `localhost`  
-> [psql_port] denotes the port, e.g. `5432` 
-> [psql_username] denotes database username e.g., `postgres`  
+> [psql_port] denotes the port, e.g. `5432`
 > [db_name] denotes database name to connect to e.g., `host_agent`  
 > [db_username] denotes database username e.g., `postgres`  
 > [db_password] denotes database password e.g., `mypassword`
@@ -36,12 +36,13 @@ I first set up a Docker container, using a Docker volume to persist the data, an
 # Architecture
 ![Image of Architecture](assets/linux_cluster_monitoring.png)
 
-# Scripts
+This diagram shows a setup of the project. It shows the servers that are being monitored and the scripts that parse data to insert into the PostgreSQL database. `host_info.sh` collects each server's hardware specifications once, and `host_usage.sh` collects its current usage using `crontab`. The Docker container runs the PostgreSQL database storing the tables `host_info` and `host_usage`. We see the volume which is connected to the container that keeps the history of the persisted data.
 
+# Scripts
 ### psql_docker.sh
 Creates, starts or stops the Docker container that runs the PostgreSQL database.
 ### host_info.sh
-Collects the server's hardware specifications (CPU number, architecture, model, speed, L2 cache, total memory) to go into host_info table. A unique id is generated with each server input. 
+Collects the server's hardware specifications (CPU number, architecture, model, speed, L2 cache, total memory) to go into the host_info table. A unique id is generated with each server input. 
 ### host_usage.sh
 Collects the server's current resource usage (free memory, CPU idle and kernel time, disk I/O, available disk space) to go into host usage table. Designed to run every minute through `crontab`.
 ### crontab
@@ -50,7 +51,7 @@ Schedules `host_usage.sh` to run automatically every minute. All outputs are wri
 # open the crontab editor
 crontab -e
 
-# add this line (replace with full pwd to the host_usage.sh file that crontab will manage) 
+# add this line (replace with full path to the host_usage.sh file that crontab will manage) 
 * * * * * bash /home/[username]/dev/jarvis_data_eng_[name]/linux_sql/scripts/host_usage.sh [psql_host] [psql_port] [db_name] [db_username] [db_password] > /tmp/host_usage.log
 ```
 ## Database Modeling
@@ -58,7 +59,7 @@ crontab -e
 ### `host_info`
 | Column | Data Type | Description |
 |---|---|---|
-| `id` | `SERIAL` | The id was generated automatically, this data does not need to be parsed. Each server has a different id.|
+| `id` | `SERIAL` | The id was generated automatically. This data does not need to be parsed. Each server has a different id.|
 | `hostname` | `VARCHAR` | Command: `hostname=$(hostname -f)`, Where -f means long host name. Example: jrvs-remote-desktop.northamerica-northeast2-b.c.jarvis-training-513816.internal |
 | `cpu_number` | `INT2` | Number of CPUs server has. Parsed using `cpu_number=$(lscpu \| egrep "^CPU\(s\):" \| awk '{print $2}' \| xargs)`| 
 | `cpu_architecture` | `VARCHAR` | Design family of CPU. Example: x86_64. Parsed using `cpu_architecture=$(lscpu \| grep -i "^Architecture" \| awk '{print $2}')`|
@@ -98,5 +99,6 @@ Once a part was finished I merged its feature branch into the `develop` branch t
 The PostgreSQL database runs in a Docker container, created by `./scripts/psql_docker.sh create [db_username] [db_password]`. After running the container, the tables are created with `ddl.sql`. The data is stored in a Docker volume, so it is kept even if the container is removed. `host_info.sh` runs once on each server, and `host_usage.sh` is scheduled with `crontab` to run every minute. The script's output is written to `/tmp/host_usage.log`.
 
 # Improvements
-- `host_info.sh` only runs once. If a server's hardware changes, or the stored CPU's model name is incorrect I would add a way to update the existing row.
+- `host_info.sh` only runs once. If a server's hardware changes, or the stored CPU's model name is incorrect, I would add a way to update the existing row.
 - Adjust how often `crontab` collects data. 
+- 
