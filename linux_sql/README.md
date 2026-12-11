@@ -34,7 +34,7 @@ This setup is used specifically to automate persisting of hardware usage data. I
 # Implementation
 Discuss how you implement the project.
 # Architecture
-![Image of Architecture] (assets/
+![Image of Architecture](assets/linux_cluster_monitoring.png)
 
 # Scripts
 Shell script description and usage (use markdown code block for script usage)
@@ -53,7 +53,7 @@ Describe the schema of each table using markdown table syntax (do not put any sq
 How did you test your bash scripts DDL? What was the result?
 
 # Deployment
-How did you deploy your app? (e.g. Github, crontab, docker)
+In deployment I wanted to see how often crontab was gathering hardware usage data. Using qHow did you deploy your app? (e.g. Github, crontab, docker)
 
 # Improvements
 Write at least three things you want to improve 
