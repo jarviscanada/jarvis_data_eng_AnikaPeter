@@ -100,5 +100,5 @@ The PostgreSQL database runs in a Docker container, created by `./scripts/psql_d
 
 # Improvements
 - `host_info.sh` only runs once. If a server's hardware changes, or the stored CPU's model name is incorrect, I would add a way to update the existing row.
-- Adjust how often `crontab` collects data. 
-- 
+- Adjust how often `crontab` collects data, so that the persisted data stays relevant. 
+- Based on usage data LCA would like to be aware of, I would add a dashboard that analyzes the hardware usage data to better support LCA's needs. 
